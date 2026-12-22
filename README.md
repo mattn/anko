@@ -53,15 +53,19 @@ https://godoc.org/github.com/mattn/anko/vm
 
 ## Usage Example - Command Line
 
-### Building
-```
-go get github.com/mattn/anko
-go install github.com/mattn/anko
+### Installing
+
+```sh
+go install github.com/mattn/anko@latest
 ```
 
+Add Go's binary directory (`GOBIN`, or `GOPATH/bin` when `GOBIN` is unset) to
+your `PATH` if the shell cannot find `anko`.
+
 ### Running an Anko script file named script.ank
-```
-./anko script.ank
+
+```sh
+anko script.ank
 ```
 
 ## Anko Script Quick Start
