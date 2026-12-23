@@ -221,6 +221,28 @@ func TestComparisonOperators(t *testing.T) {
 		{Script: `1 != 1.0`, RunOutput: false},
 		{Script: `"a" != "a"`, RunOutput: false},
 
+		// strings are ordered as strings
+		{Script: `"a" < "b"`, RunOutput: true},
+		{Script: `"b" < "a"`, RunOutput: false},
+		{Script: `"a" < "a"`, RunOutput: false},
+		{Script: `"b" > "a"`, RunOutput: true},
+		{Script: `"a" > "b"`, RunOutput: false},
+		{Script: `"a" > "a"`, RunOutput: false},
+		{Script: `"a" <= "b"`, RunOutput: true},
+		{Script: `"a" <= "a"`, RunOutput: true},
+		{Script: `"b" <= "a"`, RunOutput: false},
+		{Script: `"b" >= "a"`, RunOutput: true},
+		{Script: `"b" >= "b"`, RunOutput: true},
+		{Script: `"a" >= "b"`, RunOutput: false},
+		{Script: `"" < "a"`, RunOutput: true},
+		{Script: `"1" < "a"`, RunOutput: true},
+		{Script: `"ab" < "b"`, RunOutput: true},
+		{Script: `a[0] < a[1]`, Input: map[string]interface{}{"a": []interface{}{"x", "y"}}, RunOutput: true, Output: map[string]interface{}{"a": []interface{}{"x", "y"}}},
+		// two numeric strings are ordered as numbers
+		{Script: `"9" < "10"`, RunOutput: true},
+		{Script: `"10" >= "9.5"`, RunOutput: true},
+		{Script: `"9" < 10`, RunOutput: true},
+
 		{Script: `a > 2`, Input: map[string]interface{}{"a": int64(2)}, RunOutput: false, Output: map[string]interface{}{"a": int64(2)}},
 		{Script: `a > 1`, Input: map[string]interface{}{"a": int64(2)}, RunOutput: true, Output: map[string]interface{}{"a": int64(2)}},
 		{Script: `a < 2`, Input: map[string]interface{}{"a": int64(2)}, RunOutput: false, Output: map[string]interface{}{"a": int64(2)}},
