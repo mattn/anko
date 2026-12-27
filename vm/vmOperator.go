@@ -109,24 +109,32 @@ func (runInfo *runInfoStruct) invokeComparisonOperator(operator *ast.ComparisonO
 		// integers are compared as integers to keep full int64 precision
 		if isIntKind(lhsV) && isIntKind(runInfo.rv) {
 			result = lhsV.Int() < runInfo.rv.Int()
+		} else if isTextPair(lhsV, runInfo.rv) {
+			result = lhsV.String() < runInfo.rv.String()
 		} else {
 			result = toFloat64(lhsV) < toFloat64(runInfo.rv)
 		}
 	case "<=":
 		if isIntKind(lhsV) && isIntKind(runInfo.rv) {
 			result = lhsV.Int() <= runInfo.rv.Int()
+		} else if isTextPair(lhsV, runInfo.rv) {
+			result = lhsV.String() <= runInfo.rv.String()
 		} else {
 			result = toFloat64(lhsV) <= toFloat64(runInfo.rv)
 		}
 	case ">":
 		if isIntKind(lhsV) && isIntKind(runInfo.rv) {
 			result = lhsV.Int() > runInfo.rv.Int()
+		} else if isTextPair(lhsV, runInfo.rv) {
+			result = lhsV.String() > runInfo.rv.String()
 		} else {
 			result = toFloat64(lhsV) > toFloat64(runInfo.rv)
 		}
 	case ">=":
 		if isIntKind(lhsV) && isIntKind(runInfo.rv) {
 			result = lhsV.Int() >= runInfo.rv.Int()
+		} else if isTextPair(lhsV, runInfo.rv) {
+			result = lhsV.String() >= runInfo.rv.String()
 		} else {
 			result = toFloat64(lhsV) >= toFloat64(runInfo.rv)
 		}
@@ -141,6 +149,19 @@ func (runInfo *runInfoStruct) invokeComparisonOperator(operator *ast.ComparisonO
 	} else {
 		runInfo.rv = falseValue
 	}
+}
+
+// isTextPair reports whether both values are strings and at least one of them is not a number.
+// Such a pair is ordered as strings, "10" and "9" are still ordered as numbers.
+func isTextPair(lhsV, rhsV reflect.Value) bool {
+	if lhsV.Kind() != reflect.String || rhsV.Kind() != reflect.String {
+		return false
+	}
+	if _, err := tryToFloat64(lhsV); err != nil {
+		return true
+	}
+	_, err := tryToFloat64(rhsV)
+	return err != nil
 }
 
 // invokeAddOperator evaluates an add operator.
