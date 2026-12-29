@@ -222,6 +222,12 @@ func equal(lhsV, rhsV reflect.Value) bool {
 	// while leaving the other side alone. Code further
 	// down takes care of converting ints and floats as needed.
 	if isNum(lhsV) && rhsV.Kind() == reflect.String {
+		// Try an exact integer comparison first, as for a string on the left.
+		if isIntKind(lhsV) {
+			if rhsI, err := tryToInt64(rhsV); err == nil {
+				return lhsV.Int() == rhsI
+			}
+		}
 		rhsF, err := tryToFloat64(rhsV)
 		if err != nil {
 			// Couldn't convert RHS to a float, they can't be compared.
